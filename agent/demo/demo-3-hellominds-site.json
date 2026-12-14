@@ -1,0 +1,95 @@
+{
+  "verdict": "Potential",
+  "score": 70,
+  "reasons": [
+    "scam_signals: No seed-phrase requests, guaranteed-return promises, urgency pressure or form-only claim signals found.",
+    "source_legitimacy: Live site at hellominds.ai; identity signals: title='Minds by Animoca Brands | Personal AI Agents', about, team, x.com, discord.",
+    "hidden_costs: No mint price, claim fee, approval request, entry fee or presale signal found in page text."
+  ],
+  "checks": [
+    {
+      "name": "source_legitimacy",
+      "status": "pass",
+      "evidence": "Live site at hellominds.ai; identity signals: title='Minds by Animoca Brands | Personal AI Agents', about, team, x.com, discord.",
+      "source": "https://hellominds.ai/",
+      "weight": 15
+    },
+    {
+      "name": "domain_signals",
+      "status": "unknown",
+      "evidence": "RDAP returned HTTP 403 for hellominds.ai; age not obtainable.",
+      "source": "rdap.org",
+      "weight": 10
+    },
+    {
+      "name": "contract_existence",
+      "status": "unknown",
+      "evidence": "No EVM contract address supplied or found on the page.",
+      "source": "input",
+      "weight": 10
+    },
+    {
+      "name": "contract_verified",
+      "status": "unknown",
+      "evidence": "No contract to verify.",
+      "source": "input",
+      "weight": 10
+    },
+    {
+      "name": "holder_concentration",
+      "status": "unknown",
+      "evidence": "No EVM token address; holder distribution not applicable.",
+      "source": "input",
+      "weight": 5
+    },
+    {
+      "name": "liquidity_pool_math",
+      "status": "unknown",
+      "evidence": "No token address supplied or found on the page; pool math not applicable.",
+      "source": "input",
+      "weight": 20
+    },
+    {
+      "name": "free_route",
+      "status": "unknown",
+      "evidence": "Neither free-path nor paid-path keywords found in page text.",
+      "source": "page text",
+      "weight": 15
+    },
+    {
+      "name": "hidden_costs",
+      "status": "pass",
+      "evidence": "No mint price, claim fee, approval request, entry fee or presale signal found in page text.",
+      "source": "page text",
+      "weight": 10
+    },
+    {
+      "name": "deadline",
+      "status": "unknown",
+      "evidence": "Deadline language present (until) but no parseable date.",
+      "source": "page text",
+      "weight": 5
+    },
+    {
+      "name": "scam_signals",
+      "status": "pass",
+      "evidence": "No seed-phrase requests, guaranteed-return promises, urgency pressure or form-only claim signals found.",
+      "source": "page text",
+      "weight": 25
+    }
+  ],
+  "input": {
+    "raw": "https://hellominds.ai",
+    "kind": "url",
+    "url": "https://hellominds.ai",
+    "evm_address": null,
+    "solana_address": null,
+    "chain": null,
+    "final_url": "https://hellominds.ai/",
+    "page_title": "Minds by Animoca Brands | Personal AI Agents",
+    "http_status": 200
+  },
+  "timestamp": "2026-12-14T00:55:32Z",
+  "engine": "scoutpay-vetting/0.1 rule-based (not financial advice)",
+  "report_hash": "4db34390e32de7bca354f1b88c4821f9e0016aa0948641330543cb0c9f8208f2"
+}

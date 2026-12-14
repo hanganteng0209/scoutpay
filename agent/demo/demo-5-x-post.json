@@ -1,0 +1,95 @@
+{
+  "verdict": "Potential",
+  "score": 70,
+  "reasons": [
+    "scam_signals: No seed-phrase requests, guaranteed-return promises, urgency pressure or form-only claim signals found.",
+    "source_legitimacy: X author @ChainConnectNG (ChainConnect), followers=343.",
+    "hidden_costs: No mint price, claim fee, approval request, entry fee or presale signal found in page text."
+  ],
+  "checks": [
+    {
+      "name": "source_legitimacy",
+      "status": "pass",
+      "evidence": "X author @ChainConnectNG (ChainConnect), followers=343.",
+      "source": "api.fxtwitter.com",
+      "weight": 15
+    },
+    {
+      "name": "domain_signals",
+      "status": "unknown",
+      "evidence": "Hosted on X — the domain's age reflects X, not the project; the account itself is assessed under source_legitimacy.",
+      "source": "domain heuristic",
+      "weight": 10
+    },
+    {
+      "name": "contract_existence",
+      "status": "unknown",
+      "evidence": "No EVM contract address supplied or found on the page.",
+      "source": "input",
+      "weight": 10
+    },
+    {
+      "name": "contract_verified",
+      "status": "unknown",
+      "evidence": "No contract to verify.",
+      "source": "input",
+      "weight": 10
+    },
+    {
+      "name": "holder_concentration",
+      "status": "unknown",
+      "evidence": "No EVM token address; holder distribution not applicable.",
+      "source": "input",
+      "weight": 5
+    },
+    {
+      "name": "liquidity_pool_math",
+      "status": "unknown",
+      "evidence": "No token address supplied or found on the page; pool math not applicable.",
+      "source": "input",
+      "weight": 20
+    },
+    {
+      "name": "free_route",
+      "status": "unknown",
+      "evidence": "Neither free-path nor paid-path keywords found in page text.",
+      "source": "page text",
+      "weight": 15
+    },
+    {
+      "name": "hidden_costs",
+      "status": "pass",
+      "evidence": "No mint price, claim fee, approval request, entry fee or presale signal found in page text.",
+      "source": "page text",
+      "weight": 10
+    },
+    {
+      "name": "deadline",
+      "status": "unknown",
+      "evidence": "No deadline or date found in page text.",
+      "source": "page text",
+      "weight": 5
+    },
+    {
+      "name": "scam_signals",
+      "status": "pass",
+      "evidence": "No seed-phrase requests, guaranteed-return promises, urgency pressure or form-only claim signals found.",
+      "source": "page text",
+      "weight": 25
+    }
+  ],
+  "input": {
+    "raw": "https://x.com/ChainConnectNG/status/1980345664073830768",
+    "kind": "x_post",
+    "url": "https://x.com/ChainConnectNG/status/1980345664073830768",
+    "evm_address": null,
+    "solana_address": null,
+    "chain": null,
+    "final_url": "https://x.com/ChainConnectNG/status/1980345664073830768",
+    "page_title": "X post by @ChainConnectNG",
+    "http_status": 200
+  },
+  "timestamp": "2026-12-14T00:57:03Z",
+  "engine": "scoutpay-vetting/0.1 rule-based (not financial advice)",
+  "report_hash": "7727794386285f203291715f275844331583cf3ec2440247ab5d9bbde5406121"
+}

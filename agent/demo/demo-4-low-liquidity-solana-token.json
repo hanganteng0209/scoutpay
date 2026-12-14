@@ -1,0 +1,95 @@
+{
+  "verdict": "Skip",
+  "score": 46,
+  "reasons": [
+    "Hard fail — token has no/insufficient exit liquidity.",
+    "liquidity_pool_math: Top pair PUMP on pumpfun (solana): DexScreener reports no pool liquidity; marketCap=$1,614, pair age 42.2h, price=$0.000001614. Micro market cap with no reported pool liquidity — no reliable exit.",
+    "scam_signals unknown: No page text available; scam signals not assessed."
+  ],
+  "checks": [
+    {
+      "name": "source_legitimacy",
+      "status": "unknown",
+      "evidence": "Bare contract address supplied; no project site/account to assess.",
+      "source": "input",
+      "weight": 15
+    },
+    {
+      "name": "domain_signals",
+      "status": "unknown",
+      "evidence": "No domain to assess.",
+      "source": "input",
+      "weight": 10
+    },
+    {
+      "name": "contract_existence",
+      "status": "pass",
+      "evidence": "Solana mint 7jaSzRefC7zUBk7VfMo18Wju3L7vKrsrDc8EayUZ9ZCq has live DexScreener pairs — token exists.",
+      "source": "api.dexscreener.com",
+      "weight": 10
+    },
+    {
+      "name": "contract_verified",
+      "status": "unknown",
+      "evidence": "Solana program verification not checked by this agent (no free keyless source wired).",
+      "source": "n/a",
+      "weight": 10
+    },
+    {
+      "name": "holder_concentration",
+      "status": "unknown",
+      "evidence": "No EVM token address; holder distribution not applicable.",
+      "source": "input",
+      "weight": 5
+    },
+    {
+      "name": "liquidity_pool_math",
+      "status": "fail",
+      "evidence": "Top pair PUMP on pumpfun (solana): DexScreener reports no pool liquidity; marketCap=$1,614, pair age 42.2h, price=$0.000001614. Micro market cap with no reported pool liquidity — no reliable exit.",
+      "source": "api.dexscreener.com",
+      "weight": 20
+    },
+    {
+      "name": "free_route",
+      "status": "unknown",
+      "evidence": "No page text available; free-route existence not assessed.",
+      "source": "page text",
+      "weight": 15
+    },
+    {
+      "name": "hidden_costs",
+      "status": "unknown",
+      "evidence": "No page text available; costs not assessed.",
+      "source": "page text",
+      "weight": 10
+    },
+    {
+      "name": "deadline",
+      "status": "unknown",
+      "evidence": "No page text available; deadline not assessed.",
+      "source": "page text",
+      "weight": 5
+    },
+    {
+      "name": "scam_signals",
+      "status": "unknown",
+      "evidence": "No page text available; scam signals not assessed.",
+      "source": "page text",
+      "weight": 25
+    }
+  ],
+  "input": {
+    "raw": "7jaSzRefC7zUBk7VfMo18Wju3L7vKrsrDc8EayUZ9ZCq",
+    "kind": "solana_address",
+    "url": null,
+    "evm_address": null,
+    "solana_address": "7jaSzRefC7zUBk7VfMo18Wju3L7vKrsrDc8EayUZ9ZCq",
+    "chain": "solana",
+    "final_url": null,
+    "page_title": null,
+    "http_status": null
+  },
+  "timestamp": "2026-12-14T00:56:33Z",
+  "engine": "scoutpay-vetting/0.1 rule-based (not financial advice)",
+  "report_hash": "8853797695a0916a07abb6fe81923f4b507fddab077cc84296c4c8bc347cc56d"
+}

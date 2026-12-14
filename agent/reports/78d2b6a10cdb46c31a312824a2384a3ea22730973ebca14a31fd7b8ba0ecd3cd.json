@@ -1,0 +1,95 @@
+{
+  "verdict": "Skip",
+  "score": 38,
+  "reasons": [
+    "Hard fail — scam signals present.",
+    "scam_signals: Scam signals: Google-Form-only token claim with no contract address or token market.",
+    "source_legitimacy: Target is a Google Form only — no official project site or account is identifiable from it."
+  ],
+  "checks": [
+    {
+      "name": "source_legitimacy",
+      "status": "fail",
+      "evidence": "Target is a Google Form only — no official project site or account is identifiable from it.",
+      "source": "https://docs.google.com/forms/d/e/1FAIpQLSchLvvuycW-nFjVOKhL5_UEnqoYbdeEXa9IkU5UnEfHALLarw/viewform?usp=send_form",
+      "weight": 15
+    },
+    {
+      "name": "domain_signals",
+      "status": "unknown",
+      "evidence": "Hosted on Google Forms — the domain's age reflects Google, not the project; no project domain to assess.",
+      "source": "domain heuristic",
+      "weight": 10
+    },
+    {
+      "name": "contract_existence",
+      "status": "unknown",
+      "evidence": "No EVM contract address supplied or found on the page.",
+      "source": "input",
+      "weight": 10
+    },
+    {
+      "name": "contract_verified",
+      "status": "unknown",
+      "evidence": "No contract to verify.",
+      "source": "input",
+      "weight": 10
+    },
+    {
+      "name": "holder_concentration",
+      "status": "unknown",
+      "evidence": "No EVM token address; holder distribution not applicable.",
+      "source": "input",
+      "weight": 5
+    },
+    {
+      "name": "liquidity_pool_math",
+      "status": "unknown",
+      "evidence": "No token address supplied or found on the page; pool math not applicable.",
+      "source": "input",
+      "weight": 20
+    },
+    {
+      "name": "free_route",
+      "status": "unknown",
+      "evidence": "Neither free-path nor paid-path keywords found in page text.",
+      "source": "page text",
+      "weight": 15
+    },
+    {
+      "name": "hidden_costs",
+      "status": "pass",
+      "evidence": "No mint price, claim fee, approval request, entry fee or presale signal found in page text.",
+      "source": "page text",
+      "weight": 10
+    },
+    {
+      "name": "deadline",
+      "status": "unknown",
+      "evidence": "No deadline or date found in page text.",
+      "source": "page text",
+      "weight": 5
+    },
+    {
+      "name": "scam_signals",
+      "status": "fail",
+      "evidence": "Scam signals: Google-Form-only token claim with no contract address or token market.",
+      "source": "page text",
+      "weight": 25
+    }
+  ],
+  "input": {
+    "raw": "https://forms.gle/t3RuBPkrtd5yc6EZ6",
+    "kind": "url",
+    "url": "https://forms.gle/t3RuBPkrtd5yc6EZ6",
+    "evm_address": null,
+    "solana_address": null,
+    "chain": null,
+    "final_url": "https://docs.google.com/forms/d/e/1FAIpQLSchLvvuycW-nFjVOKhL5_UEnqoYbdeEXa9IkU5UnEfHALLarw/viewform?usp=send_form",
+    "page_title": "Claim 31900 FSTC",
+    "http_status": 200
+  },
+  "timestamp": "2026-12-14T01:09:19Z",
+  "engine": "scoutpay-vetting/0.1 rule-based (not financial advice)",
+  "report_hash": "78d2b6a10cdb46c31a312824a2384a3ea22730973ebca14a31fd7b8ba0ecd3cd"
+}

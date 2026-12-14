@@ -1,0 +1,17 @@
+[package]
+name = "scoutpay-escrow"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "ScoutPay escrow: micro-paid crypto-opportunity vetting (Potential/Skip) with on-chain verdict anchoring"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

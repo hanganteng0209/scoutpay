@@ -1,0 +1,95 @@
+{
+  "verdict": "Potential",
+  "score": 66,
+  "reasons": [
+    "liquidity_pool_math: Top pair USDC on curve (ethereum): liquidity=$129,458,556, 24h volume=$34,800, price=$1.00064, 30 pair(s) total.",
+    "contract_existence: Contract 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 exists on ethereum (Sourcify chainId=1).",
+    "contract_verified: Source verified on Sourcify (match match, verifiedAt=2024-08-08)."
+  ],
+  "checks": [
+    {
+      "name": "source_legitimacy",
+      "status": "unknown",
+      "evidence": "Bare contract address supplied; no project site/account to assess.",
+      "source": "input",
+      "weight": 15
+    },
+    {
+      "name": "domain_signals",
+      "status": "unknown",
+      "evidence": "No domain to assess.",
+      "source": "input",
+      "weight": 10
+    },
+    {
+      "name": "contract_existence",
+      "status": "pass",
+      "evidence": "Contract 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 exists on ethereum (Sourcify chainId=1).",
+      "source": "sourcify.dev",
+      "weight": 10
+    },
+    {
+      "name": "contract_verified",
+      "status": "pass",
+      "evidence": "Source verified on Sourcify (match match, verifiedAt=2024-08-08).",
+      "source": "sourcify.dev",
+      "weight": 10
+    },
+    {
+      "name": "holder_concentration",
+      "status": "unknown",
+      "evidence": "Holders endpoint unavailable on eth.blockscout.com; concentration not obtainable.",
+      "source": "eth.blockscout.com",
+      "weight": 5
+    },
+    {
+      "name": "liquidity_pool_math",
+      "status": "pass",
+      "evidence": "Top pair USDC on curve (ethereum): liquidity=$129,458,556, 24h volume=$34,800, price=$1.00064, 30 pair(s) total.",
+      "source": "api.dexscreener.com",
+      "weight": 20
+    },
+    {
+      "name": "free_route",
+      "status": "unknown",
+      "evidence": "No page text available; free-route existence not assessed.",
+      "source": "page text",
+      "weight": 15
+    },
+    {
+      "name": "hidden_costs",
+      "status": "unknown",
+      "evidence": "No page text available; costs not assessed.",
+      "source": "page text",
+      "weight": 10
+    },
+    {
+      "name": "deadline",
+      "status": "unknown",
+      "evidence": "No page text available; deadline not assessed.",
+      "source": "page text",
+      "weight": 5
+    },
+    {
+      "name": "scam_signals",
+      "status": "unknown",
+      "evidence": "No page text available; scam signals not assessed.",
+      "source": "page text",
+      "weight": 25
+    }
+  ],
+  "input": {
+    "raw": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "kind": "evm_address",
+    "url": null,
+    "evm_address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "solana_address": null,
+    "chain": "ethereum",
+    "final_url": null,
+    "page_title": null,
+    "http_status": null
+  },
+  "timestamp": "2026-12-14T00:55:25Z",
+  "engine": "scoutpay-vetting/0.1 rule-based (not financial advice)",
+  "report_hash": "5c7d3db8fbff9224f9f91cb537a544f4b2b4a874a998177a71a3e3aa5ea4f7b3"
+}

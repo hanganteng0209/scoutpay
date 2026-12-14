@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScoutPay — Micro-paid crypto vetting on Stellar (Testnet)</title>
+<meta name="description" content="ScoutPay: pay 1 testnet XLM into a Soroban escrow, get an evidence-backed Potential / Skip verdict anchored on Stellar testnet. Refund if the agent misses the deadline.">
+<style>
+  :root{
+    --bg:#070c16;
+    --bg2:#0b1220;
+    --panel:#0e1626;
+    --panel2:#111c31;
+    --border:#1d2b47;
+    --border2:#2a3d63;
+    --text:#e8eef9;
+    --muted:#9db0cc;
+    --muted2:#6e82a3;
+    --accent:#7c6cff;
+    --accent2:#38e1c6;
+    --green:#2fd47c;
+    --green-bg:rgba(47,212,124,.12);
+    --red:#fb5e7a;
+    --red-bg:rgba(251,94,122,.12);
+    --amber:#f5b544;
+    --amber-bg:rgba(245,181,68,.12);
+    --blue:#5ea8ff;
+    --blue-bg:rgba(94,168,255,.12);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:
+      radial-gradient(900px 420px at 85% -120px, rgba(124,108,255,.20), transparent 60%),
+      radial-gradient(700px 380px at -10% 0%, rgba(56,225,198,.10), transparent 55%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 320px);
+    color:var(--text);font-family:var(--sans);line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent2)}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:920px;margin:0 auto;padding:0 18px 56px}
+
+  /* ---------- header ---------- */
+  header.top{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:22px 0 6px;
+  }
+  .logo{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo-mark{
+    width:44px;height:44px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(140deg,var(--accent),#4a3fd6 55%,#173a5e);
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--border2);
+  }
+  .logo-mark svg{display:block}
+  .logo h1{font-size:26px;margin:0;letter-spacing:.2px;line-height:1.1}
+  .logo h1 .pay{color:var(--accent2)}
+  .logo .sub{color:var(--muted);font-size:13px;margin-top:2px}
+  .badges{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{
+    font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    padding:5px 10px;border-radius:999px;border:1px solid var(--border2);
+    color:var(--muted);background:rgba(17,28,49,.7);white-space:nowrap;
+  }
+  .badge.testnet{color:#0b1220;background:var(--amber);border-color:var(--amber)}
+  .badge.teal{color:var(--accent2);border-color:rgba(56,225,198,.45)}
+  .pitch{
+    font-size:17px;color:var(--muted);max-width:760px;margin:10px 0 4px;
+  }
+  .pitch strong{color:var(--text)}
+
+  /* ---------- how it works strip ---------- */
+  .how{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 6px;
+  }
+  .how .cell{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:12px 14px;
+  }
+  .how .n{
+    font-family:var(--mono);font-size:11px;color:var(--accent2);letter-spacing:.1em;
+    text-transform:uppercase;
+  }
+  .how .t{font-weight:700;font-size:14.5px;margin:3px 0 2px}
+  .how .d{color:var(--muted);font-size:12.8px;line-height:1.45}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--border);border-radius:var(--radius);
+    padding:20px;margin-top:16px;
+  }
+  .card h2{margin:0 0 4px;font-size:18px}
+  .card h3{margin:0 0 6px;font-size:15.5px}
+  .card .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  .hidden{display:none !important}
+
+  /* ---------- form ---------- */
+  label.field{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+  .input-row{display:flex;gap:10px;flex-wrap:wrap}
+  input[type="url"],input[type="text"]{
+    flex:1 1 320px;min-width:0;background:#0a1120;color:var(--text);
+    border:1px solid var(--border2);border-radius:10px;padding:12px 14px;
+    font-size:15px;font-family:var(--mono);
+  }
+  input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  input.invalid{border-color:var(--red);outline-color:var(--red)}
+  .field-error{color:var(--red);font-size:13px;margin-top:6px;min-height:1em}
+  .price-row{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;
+    background:rgba(10,17,32,.6);border:1px dashed var(--border2);
+    border-radius:10px;padding:10px 14px;
+  }
+  .price-row .amt{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent2)}
+  .price-row .lbl{color:var(--muted);font-size:13px}
+  .price-row .net{margin-left:auto}
+  .btn{
+    appearance:none;border:1px solid var(--border2);cursor:pointer;
+    border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;
+    font-family:var(--sans);color:var(--text);background:#16233d;
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  }
+  .btn:hover{border-color:var(--accent)}
+  .btn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .btn.primary{
+    background:linear-gradient(135deg,var(--accent),#5a48e8);border-color:#8d7fff;color:#fff;
+    box-shadow:0 6px 22px rgba(124,108,255,.35);
+  }
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent}
+  .btn.small{padding:7px 12px;font-size:13px;border-radius:8px}
+  .btn[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none}
+  .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .endpoint{font-family:var(--mono);font-size:12px;color:var(--muted2);margin-top:12px;word-break:break-all}
+  .endpoint code{color:var(--muted)}
+
+  /* ---------- banners ---------- */
+  .banner{
+    border-radius:10px;padding:12px 14px;font-size:14px;margin-top:14px;
+    border:1px solid var(--border2);display:flex;gap:10px;align-items:flex-start;
+  }
+  .banner svg{flex:0 0 auto;margin-top:2px}
+  .banner.error{background:var(--red-bg);border-color:rgba(251,94,122,.5)}
+  .banner.demo{background:var(--amber-bg);border-color:rgba(245,181,68,.55)}
+  .banner.info{background:var(--blue-bg);border-color:rgba(94,168,255,.45)}
+  .banner .acts{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+
+  /* ---------- steps ---------- */
+  .job-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .job-id{font-family:var(--mono);font-size:12.5px;color:var(--muted);word-break:break-all}
+  .countdown{
+    margin-left:auto;text-align:right;
+  }
+  .countdown .big{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent2)}
+  .countdown .lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .countdown.over .big{color:var(--red)}
+  .steps{list-style:none;margin:16px 0 0;padding:0}
+  .step{
+    display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--border);
+  }
+  .step:first-child{border-top:none}
+  .step .dot{
+    flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+    border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:13px;font-weight:700;color:var(--muted);
+    background:#0a1120;margin-top:1px;
+  }
+  .step.active .dot{border-color:var(--accent);color:#fff;background:var(--accent)}
+  .step.done .dot{border-color:var(--green);color:#06220f;background:var(--green)}
+  .step.failed .dot{border-color:var(--red);color:#2b060d;background:var(--red)}
+  .step .body{flex:1;min-width:0}
+  .step .title{font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .step .status{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .step .detail{margin-top:8px;font-size:13.5px}
+  .pill{
+    font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+    padding:2px 8px;border-radius:999px;border:1px solid var(--border2);color:var(--muted);
+  }
+  .pill.active{color:#cfc7ff;border-color:var(--accent)}
+  .pill.done{color:var(--green);border-color:rgba(47,212,124,.5)}
+  .pill.failed{color:var(--red);border-color:rgba(251,94,122,.5)}
+  .pill.pending{color:var(--muted2)}
+  .spinner{
+    width:16px;height:16px;border-radius:50%;flex:0 0 auto;
+    border:2px solid rgba(255,255,255,.25);border-top-color:#fff;
+    animation:spin .8s linear infinite;display:inline-block;vertical-align:-3px;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .progress{
+    height:8px;border-radius:99px;background:#0a1120;border:1px solid var(--border);
+    overflow:hidden;margin-top:10px;
+  }
+  .progress .bar{
+    height:100%;width:35%;border-radius:99px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    animation:slide 1.4s ease-in-out infinite;
+  }
+  @keyframes slide{0%{transform:translateX(-60%)}55%{transform:translateX(190%)}100%{transform:translateX(-60%)}}
+  .vet-line{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:8px;min-height:1.2em}
+
+  /* ---------- hashes / tx ---------- */
+  .kv{display:grid;grid-template-columns:190px 1fr;gap:6px 14px;font-size:13.5px;margin-top:8px}
+  .kv dt{color:var(--muted);font-weight:600}
+  .kv dd{margin:0;min-width:0}
+  .hash{
+    font-family:var(--mono);font-size:12.3px;word-break:break-all;color:var(--text);
+    background:#0a1120;border:1px solid var(--border);border-radius:8px;padding:6px 9px;
+    display:inline-block;max-width:100%;
+  }
+  .tx-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .tx-row .hash{flex:1 1 260px}
+  .copy-btn{
+    font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer;
+    background:#16233d;color:var(--text);border:1px solid var(--border2);
+    border-radius:8px;padding:6px 10px;
+  }
+  .copy-btn:hover{border-color:var(--accent2)}
+  .ext{font-size:12.5px;font-weight:700;white-space:nowrap}
+  .none{color:var(--muted2);font-style:italic;font-size:13px}
+
+  /* ---------- verdict ---------- */
+  .verdict-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .verdict-badge{
+    font-size:30px;font-weight:900;letter-spacing:.04em;line-height:1;
+    padding:16px 22px;border-radius:14px;border:2px solid;
+    text-transform:uppercase;
+  }
+  .verdict-badge.potential{color:var(--green);border-color:var(--green);background:var(--green-bg)}
+  .verdict-badge.skip{color:var(--red);border-color:var(--red);background:var(--red-bg)}
+  .score-box{min-width:200px;flex:1}
+  .score-num{font-family:var(--mono);font-size:26px;font-weight:700}
+  .score-num .of{color:var(--muted2);font-size:15px}
+  .score-bar{height:10px;border-radius:99px;background:#0a1120;border:1px solid var(--border);overflow:hidden;margin-top:6px}
+  .score-bar .fill{height:100%;border-radius:99px;transition:width .6s ease}
+  .score-bar .fill.potential{background:linear-gradient(90deg,#1d9e5f,var(--green))}
+  .score-bar .fill.skip{background:linear-gradient(90deg,#d63a57,var(--red))}
+  .score-lbl{font-size:12px;color:var(--muted);margin-top:4px}
+  .vetted-link{font-family:var(--mono);font-size:12.5px;color:var(--muted);word-break:break-all;margin-top:10px}
+  .reasons{margin:12px 0 0;padding-left:20px}
+  .reasons li{margin:5px 0}
+  details.evidence{margin-top:16px;border:1px solid var(--border);border-radius:10px;background:rgba(10,17,32,.5)}
+  details.evidence summary{
+    cursor:pointer;font-weight:700;padding:12px 14px;font-size:14.5px;list-style:none;
+    display:flex;align-items:center;gap:8px;
+  }
+  details.evidence summary::-webkit-details-marker{display:none}
+  details.evidence summary .chev{transition:transform .2s;color:var(--accent2);font-family:var(--mono)}
+  details.evidence[open] summary .chev{transform:rotate(90deg)}
+  .table-wrap{overflow-x:auto;padding:0 14px 14px}
+  table.checks{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
+  table.checks th,table.checks td{text-align:left;padding:9px 10px;border-top:1px solid var(--border);vertical-align:top}
+  table.checks th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;border-top:none}
+  table.checks td.ev{color:var(--muted)}
+  .chip{
+    display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    padding:2px 9px;border-radius:999px;border:1px solid;white-space:nowrap;
+  }
+  .chip.pass{color:var(--green);border-color:rgba(47,212,124,.55);background:var(--green-bg)}
+  .chip.fail{color:var(--red);border-color:rgba(251,94,122,.55);background:var(--red-bg)}
+  .chip.warn{color:var(--amber);border-color:rgba(245,181,68,.55);background:var(--amber-bg)}
+  .chip.info{color:var(--blue);border-color:rgba(94,168,255,.55);background:var(--blue-bg)}
+
+  /* ---------- refund / history / footer ---------- */
+  .refund-steps{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+  .refund-steps li{margin:5px 0}
+  .refund-steps strong{color:var(--text)}
+  .hist-list{list-style:none;margin:10px 0 0;padding:0}
+  .hist-item{
+    border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:10px;
+    background:rgba(10,17,32,.5);
+  }
+  .hist-item .row1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .hist-item .link{font-family:var(--mono);font-size:12.5px;word-break:break-all;flex:1;min-width:180px}
+  .hist-item .meta{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .hist-item .meta .hash{font-size:11.5px}
+  footer{
+    margin-top:26px;color:var(--muted2);font-size:12.8px;text-align:center;line-height:1.7;
+  }
+  footer .mono{font-family:var(--mono)}
+
+  @media (max-width:760px){
+    .how{grid-template-columns:repeat(2,1fr)}
+    .kv{grid-template-columns:1fr}
+    .kv dt{margin-top:6px}
+    .verdict-badge{font-size:24px;padding:13px 18px}
+    .countdown{margin-left:0;text-align:left}
+    .badges{margin-left:0}
+    .card{padding:16px}
+  }
+  @media (max-width:430px){
+    .how{grid-template-columns:1fr}
+    .form-actions .btn{flex:1}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="3.2" fill="#38e1c6" stroke="none"></circle>
+          <ellipse cx="12" cy="12" rx="10" ry="4.4"></ellipse>
+          <ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(60 12 12)"></ellipse>
+          <ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(120 12 12)"></ellipse>
+        </svg>
+      </div>
+      <div>
+        <h1>Scout<span class="pay">Pay</span></h1>
+        <div class="sub">Micro-paid crypto-opportunity vetting</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge testnet">Stellar Testnet</span>
+      <span class="badge teal">Soroban Escrow</span>
+      <span class="badge">No real funds</span>
+    </div>
+  </header>
+
+  <p class="pitch">
+    Paste a project or token link, pay <strong>1 testnet XLM</strong> into a Soroban escrow, and an
+    agent returns an evidence-backed <strong>Potential / Skip</strong> verdict whose hash is anchored
+    on-chain. If the agent misses the deadline, the escrow refunds you.
+  </p>
+
+  <div class="how" aria-label="How ScoutPay works">
+    <div class="cell"><div class="n">Step 1</div><div class="t">Pay into escrow</div><div class="d">1 XLM (testnet) locks in the ScoutPay escrow contract with a job deadline.</div></div>
+    <div class="cell"><div class="n">Step 2</div><div class="t">Agent vets</div><div class="d">Checklist run: contract, liquidity, hidden fees, free path, scam signals.</div></div>
+    <div class="cell"><div class="n">Step 3</div><div class="t">Verdict on-chain</div><div class="d">Potential / Skip + score. The report hash is submitted on-chain — auditable by anyone.</div></div>
+    <div class="cell"><div class="n">Step 4</div><div class="t">Release or refund</div><div class="d">Escrow pays the agent on verdict delivery, or refunds you after the deadline.</div></div>
+  </div>
+
+  <!-- ================= Submit ================= -->
+  <section class="card" id="submit-card" aria-labelledby="submit-title">
+    <h2 id="submit-title">Vet an opportunity</h2>
+    <p class="hint">One link in, one auditable verdict out. Testnet only — the XLM below has no real-world value.</p>
+
+    <form id="vet-form" novalidate>
+      <label class="field" for="link-input">Project / token link</label>
+      <div class="input-row">
+        <input type="url" id="link-input" name="link" placeholder="https://example.com/token/ABC or a mint / quest / airdrop page"
+               autocomplete="off" spellcheck="false" required>
+      </div>
+      <div class="field-error" id="link-error" role="alert"></div>
+
+      <div class="price-row">
+        <span class="amt" id="price-amt">1 XLM</span>
+        <span class="lbl">vetting fee, locked in Soroban escrow<br>released on verdict &middot; refunded on missed deadline</span>
+        <span class="badge testnet net">Testnet</span>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary" id="pay-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.7-7 9-4-1.3-7-4.4-7-9V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          Pay &amp; Vet
+        </button>
+        <button type="button" class="btn" id="demo-btn">Load demo verdict</button>
+      </div>
+
+      <div class="endpoint">Agent endpoint: <code id="endpoint-label">http://localhost:8787/vet</code> (edit <code>AGENT_API_URL</code> at the top of the script). No agent running? Use the demo verdict.</div>
+    </form>
+
+    <div id="form-banner"></div>
+  </section>
+
+  <!-- ================= Job flow ================= -->
+  <section class="card hidden" id="job-card" aria-labelledby="job-title">
+    <div class="job-head">
+      <div>
+        <h2 id="job-title">Job status</h2>
+        <div class="job-id" id="job-id">—</div>
+      </div>
+      <div class="countdown" id="countdown-box">
+        <div class="big" id="countdown">--:--</div>
+        <div class="lbl" id="countdown-lbl">until refund deadline</div>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li class="step" id="step-1">
+        <div class="dot" data-dot>1</div>
+        <div class="body">
+          <div class="title">Create job + escrow deposit <span class="pill pending" data-pill>Pending</span></div>
+          <div class="status" data-status>Waiting to start.</div>
+          <div class="detail" data-detail></div>
+        </div>
+      </li>
+      <li class="step" id="step-2">
+        <div class="dot" data-dot>2</div>
+        <div class="body">
+          <div class="title">Agent vetting <span class="pill pending" data-pill>Pending</span></div>
+          <div class="status" data-status>The agent runs the evidence checklist.</div>
+          <div class="detail" data-detail></div>
+        </div>
+      </li>
+      <li class="step" id="step-3">
+        <div class="dot" data-dot>3</div>
+        <div class="body">
+          <div class="title">Verdict <span class="pill pending" data-pill>Pending</span></div>
+          <div class="status" data-status>Potential / Skip with score and reasons.</div>
+          <div class="detail" data-detail></div>
+        </div>
+      </li>
+      <li class="step" id="step-4">
+        <div class="dot" data-dot>4</div>
+        <div class="body">
+          <div class="title">On-chain proof + escrow release <span class="pill pending" data-pill>Pending</span></div>
+          <div class="status" data-status>Verdict hash anchored on Stellar testnet; escrow pays the agent.</div>
+          <div class="detail" data-detail></div>
+        </div>
+      </li>
+      <li class="step" id="step-5">
+        <div class="dot" data-dot>5</div>
+        <div class="body">
+          <div class="title">Refund path <span class="pill pending" data-pill>Armed</span></div>
+          <div class="status" data-status>If no verdict lands before the deadline, the escrow refunds the payer.</div>
+          <div class="detail" data-detail></div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ================= Verdict ================= -->
+  <section class="card hidden" id="verdict-card" aria-labelledby="verdict-title">
+    <h2 id="verdict-title">Verdict</h2>
+    <div id="verdict-demo-banner"></div>
+    <div class="verdict-top" style="margin-top:12px">
+      <div class="verdict-badge" id="verdict-badge">—</div>
+      <div class="score-box">
+        <div class="score-num"><span id="score-num">–</span><span class="of"> / 100</span></div>
+        <div class="score-bar"><div class="fill" id="score-fill" style="width:0%"></div></div>
+        <div class="score-lbl" id="score-lbl">Scout score — higher means safer / more worthwhile.</div>
+      </div>
+    </div>
+    <div class="vetted-link">Vetted link: <span id="vetted-link">—</span></div>
+
+    <h3 style="margin-top:16px">Top reasons</h3>
+    <ul class="reasons" id="reasons-list"></ul>
+
+    <details class="evidence" id="evidence-box">
+      <summary><span class="chev">&#9656;</span> Evidence checklist <span class="pill" id="checks-count">0 checks</span></summary>
+      <div class="table-wrap">
+        <table class="checks">
+          <thead><tr><th>Check</th><th>Result</th><th>Evidence</th></tr></thead>
+          <tbody id="checks-body"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- ================= On-chain proof ================= -->
+  <section class="card hidden" id="proof-card" aria-labelledby="proof-title">
+    <h2 id="proof-title">On-chain proof</h2>
+    <p class="hint">Anyone can audit this verdict: the report hash below is anchored on Stellar testnet, and every transaction opens in the public explorer.</p>
+    <div id="proof-demo-banner"></div>
+    <dl class="kv">
+      <dt>Report hash (SHA-256)</dt>
+      <dd><div class="tx-row"><span class="hash" id="report-hash">—</span><button type="button" class="copy-btn" data-copy-target="report-hash">Copy</button></div></dd>
+      <dt>Escrow deposit tx</dt>
+      <dd id="tx-deposit"><span class="none">Not reported by agent</span></dd>
+      <dt>submit_verdict tx</dt>
+      <dd id="tx-submit"><span class="none">Not reported by agent</span></dd>
+      <dt>Escrow release tx</dt>
+      <dd id="tx-release"><span class="none">Not reported by agent</span></dd>
+      <dt>Refund tx</dt>
+      <dd id="tx-refund"><span class="none">Not needed — verdict delivered</span></dd>
+    </dl>
+  </section>
+
+  <!-- ================= Refund explainer ================= -->
+  <section class="card" id="refund-card" aria-labelledby="refund-title">
+    <h2 id="refund-title">Refund path — how you are protected</h2>
+    <p class="hint">Your 1 XLM never goes straight to the agent. It sits in the Soroban escrow contract until one of two on-chain events happens:</p>
+    <ol class="refund-steps">
+      <li><strong>Verdict lands in time:</strong> the agent calls <span class="hash" style="padding:1px 6px">submit_verdict</span> with the report hash, the escrow releases the fee to the agent, and the verdict becomes part of its public track record.</li>
+      <li><strong>Deadline passes with no verdict:</strong> the refund path unlocks. The payer (or anyone) can trigger the escrow refund and the full 1 XLM returns to the payer — no agent cooperation needed.</li>
+      <li><strong>Deadline for this demo:</strong> <span id="refund-deadline-min">10</span> minutes from job creation, shown live in the countdown above. On mainnet this would be a per-job parameter (e.g. 1–24 hours).</li>
+    </ol>
+  </section>
+
+  <!-- ================= History ================= -->
+  <section class="card" id="history-card" aria-labelledby="history-title">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2 id="history-title" style="margin:0">Past verdicts</h2>
+      <span class="pill" id="history-count">0 saved</span>
+      <button type="button" class="btn small ghost" id="clear-history" style="margin-left:auto">Clear history</button>
+    </div>
+    <p class="hint" style="margin-top:6px">Stored locally in your browser (localStorage). Click an entry to reload its verdict and proof.</p>
+    <ul class="hist-list" id="history-list"></ul>
+    <div id="history-empty" class="none">No verdicts yet. Run a vet or load the demo verdict.</div>
+  </section>
+
+  <footer>
+    ScoutPay — Stellar Hacks: Full Orbit hackathon build. Stellar <strong>testnet only</strong>; testnet XLM has no monetary value.<br>
+    Explorer: <a href="https://stellar.expert/explorer/testnet" target="_blank" rel="noopener">stellar.expert/explorer/testnet</a>
+    &middot; Agent API: <span class="mono">POST /vet</span> (see README for the contract)
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   ScoutPay UI — configuration
+   Edit these constants to point the UI at a different agent / network.
+   ===================================================================== */
+const AGENT_API_URL = "http://localhost:8787/vet";   // agent service endpoint (POST)
+const AGENT_TIMEOUT_MS = 180000;                      // give the agent up to 3 minutes
+const DEMO_PRICE_XLM = 1;                             // fixed demo price, testnet XLM
+const VET_DEADLINE_MINUTES = 10;                      // escrow refund deadline for this demo
+const EXPLORER_TX_BASE = "https://stellar.expert/explorer/testnet/tx/";
+const HISTORY_KEY = "scoutpay_history_v1";
+const HISTORY_MAX = 20;
+
+/* =====================================================================
+   Bundled demo verdict — clearly fake data so judges can see the full
+   UI without running the agent. Hashes are illustrative, NOT on-chain.
+   ===================================================================== */
+const DEMO_LINK = "https://example.com/token/MOONROCKET-X100";
+const DEMO_VERDICT = {
+  job_id: "demo-job-0001",
+  verdict: "Skip",
+  score: 18,
+  reasons: [
+    "Liquidity is razor-thin: a $412 pool against a marketed $2.4M market cap — any exit above ~$40 moves the price >25%.",
+    "Contract is unverified and the deployer still holds mint + blacklist authority; supply can be inflated or wallets frozen at will.",
+    "Holder concentration: top 3 wallets control 71% of supply, and the #1 wallet was funded by the deployer 2 minutes before launch.",
+    "No free path: the advertised 'free airdrop' requires buying 0.05 BNB of the token first — a paid entry dressed as free.",
+    "Urgency scam pattern: a fake countdown ('mint closes in 04:59', resetting on reload) plus guaranteed-return language ('100x guaranteed')."
+  ],
+  checks: [
+    { name: "Contract verified", result: "fail", evidence: "Source not published on the explorer; bytecode does not match any audited template. Owner-only mint(), setBlacklist() and setFee(0-25%) detected in bytecode." },
+    { name: "Liquidity depth / pool math", result: "fail", evidence: "Single pool, $412 total liquidity, 96% of it from the deployer wallet. Pool math: selling $100 of MOONROCKET returns ~$61 after slippage." },
+    { name: "Holder concentration", result: "fail", evidence: "Top 3 wallets = 71.2% of supply; top 10 = 88%. Wallet #1 received 40% of supply from deployer 2 min pre-launch." },
+    { name: "Mint / freeze authority", result: "fail", evidence: "Mint authority retained (not renounced); blacklist function present and already used on 2 wallets." },
+    { name: "Free path exists", result: "fail", evidence: "'Free airdrop' claim page requires a prior 0.05 BNB token purchase plus a 0.01 BNB 'claim fee'. No zero-cost route found." },
+    { name: "Hidden fees / taxes", result: "warn", evidence: "Buy tax 5%, sell tax 12% (changeable up to 25% by owner). Tax not disclosed anywhere on the landing page." },
+    { name: "Team & social signals", result: "warn", evidence: "Anonymous team, X account created 3 days ago, 84% of followers are <30-day accounts. No GitHub, no audit, no docs beyond a one-page site." },
+    { name: "Deadline / urgency pressure", result: "fail", evidence: "'Mint closes in 04:59' countdown resets on page reload (verified twice). Copy promises '100x guaranteed' — a hard scam signal." },
+    { name: "Domain age", result: "info", evidence: "Domain registered 6 days ago via a privacy-shielded registrar; site is a cloned template also used by 3 previously flagged tokens." }
+  ],
+  report_hash: "9f2c41aa07b3d5e81c6f0a4d92b7e3158c0f6a2d47b19e5c3a806d2f41b7e59c",
+  tx_hashes: {
+    escrow_deposit: "a41f0c9d77b24e6f8c1a5d3092be47f6c81d0a9e53b7f2046c9d1a8e5f37b206",
+    submit_verdict: "c72e19b4058da63f1f9c2e8074ab35d691f0c8e27a54d3b6190fe84c2d71a5f9",
+    release: "5bd803f7a1c649e2d90b47f31e6a58c04d2f7b19a63e80c5d41f296b70e3a18c"
+  }
+};
+
+const VET_LINES = [
+  "Fetching the project page and linked contracts...",
+  "Checking contract verification and mint authority...",
+  "Measuring liquidity depth and exit slippage...",
+  "Scanning holder concentration and deployer links...",
+  "Looking for a genuine free path and hidden fees...",
+  "Scoring scam signals (urgency, guaranteed returns)...",
+  "Writing the evidence report and hashing it...",
+  "Anchoring the verdict hash on Stellar testnet..."
+];
+
+/* ================= helpers ================= */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function explorerTxUrl(hash) { return EXPLORER_TX_BASE + encodeURIComponent(hash); }
+function shortHash(h) {
+  if (!h) return "";
+  return h.length > 20 ? h.slice(0, 10) + "..." + h.slice(-8) : h;
+}
+function normalizeLink(raw) {
+  var v = String(raw || "").trim();
+  if (!v) return "";
+  if (!/^https?:\/\//i.test(v)) v = "https://" + v;
+  try {
+    var u = new URL(v);
+    if (!u.hostname || u.hostname.indexOf(".") === -1) return "";
+    return u.href;
+  } catch (e) { return ""; }
+}
+function normalizeVerdict(data) {
+  var v = String((data && data.verdict) || "").trim().toLowerCase();
+  if (v.indexOf("potential") !== -1 || v === "pass" || v === "go") return "Potential";
+  if (v.indexOf("skip") !== -1 || v === "fail" || v === "avoid") return "Skip";
+  var s = Number(data && data.score);
+  if (!isNaN(s)) return s >= 50 ? "Potential" : "Skip";
+  return "Skip";
+}
+function normalizeResult(r) {
+  if (r === true) return "pass";
+  if (r === false) return "fail";
+  var v = String(r || "").trim().toLowerCase();
+  if (["pass", "passed", "ok", "good", "yes", "safe"].indexOf(v) !== -1) return "pass";
+  if (["fail", "failed", "bad", "no", "danger", "scam"].indexOf(v) !== -1) return "fail";
+  if (["warn", "warning", "caution", "risk", "medium"].indexOf(v) !== -1) return "warn";
+  return "info";
+}
+/* Accept tx hashes in several shapes so the UI survives agent changes:
+   {tx_hashes:{escrow_deposit,submit_verdict,release,refund}},
+   {tx_hashes:[...]}, or top-level *_tx_hash fields. */
+function normalizeTxs(data) {
+  var out = { deposit: "", submit: "", release: "", refund: "" };
+  if (!data) return out;
+  var t = data.tx_hashes || data.txs || {};
+  if (Array.isArray(t)) {
+    out.deposit = t[0] || ""; out.submit = t[1] || ""; out.release = t[2] || ""; out.refund = t[3] || "";
+  } else if (t && typeof t === "object") {
+    out.deposit = t.escrow_deposit || t.deposit || t.create_job || t.job || "";
+    out.submit = t.submit_verdict || t.verdict || t.anchor || "";
+    out.release = t.release || t.escrow_release || t.payout || "";
+    out.refund = t.refund || "";
+  }
+  out.deposit = out.deposit || data.escrow_tx_hash || data.deposit_tx_hash || data.create_job_tx_hash || "";
+  out.submit = out.submit || data.submit_verdict_tx_hash || data.verdict_tx_hash || data.anchor_tx_hash || "";
+  out.release = out.release || data.release_tx_hash || data.escrow_release_tx_hash || "";
+  out.refund = out.refund || data.refund_tx_hash || "";
+  return out;
+}
+function reportHashOf(data) {
+  return (data && (data.report_hash || data.verdict_hash || data.hash)) || "";
+}
+function txCellHtml(hash, demo) {
+  if (!hash) return '<span class="none">Not reported by agent</span>';
+  var label = demo ? "Explorer (demo hash)" : "View on Stellar testnet explorer";
+  return '<div class="tx-row"><span class="hash">' + esc(hash) + '</span>' +
+    '<a class="ext" href="' + esc(explorerTxUrl(hash)) + '" target="_blank" rel="noopener">' + label + ' &#8599;</a></div>';
+}
+function fmtCountdown(ms) {
+  if (ms < 0) ms = 0;
+  var total = Math.floor(ms / 1000);
+  var m = Math.floor(total / 60), s = total % 60;
+  if (m >= 60) {
+    var h = Math.floor(m / 60);
+    return h + ":" + String(m % 60).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+/* ================= state ================= */
+var job = null;            // {id, link, source, startedAt, deadlineAt, verdictAt, settled}
+var countdownTimer = null;
+var vetLineTimer = null;
+var busy = false;
+
+/* ================= step UI ================= */
+function setStep(n, state, statusText, detailHtml) {
+  var el = $("step-" + n);
+  if (!el) return;
+  el.className = "step" + (state === "pending" ? "" : " " + state);
+  var pill = el.querySelector("[data-pill]");
+  var dot = el.querySelector("[data-dot]");
+  var status = el.querySelector("[data-status]");
+  var detail = el.querySelector("[data-detail]");
+  var labels = { pending: "Pending", active: "In progress", done: "Done", failed: "Failed" };
+  if (n === 5 && state === "pending") labels.pending = "Armed";
+  pill.textContent = labels[state] || state;
+  pill.className = "pill " + (state === "pending" ? "pending" : state);
+  if (state === "done") dot.innerHTML = "&#10003;";
+  else if (state === "failed") dot.innerHTML = "&#10007;";
+  else if (state === "active") dot.innerHTML = '<span class="spinner" style="width:13px;height:13px"></span>';
+  else dot.textContent = String(n);
+  if (statusText != null) status.innerHTML = statusText;
+  if (detailHtml != null) detail.innerHTML = detailHtml;
+}
+function resetSteps() {
+  setStep(1, "pending", "Waiting to start.", "");
+  setStep(2, "pending", "The agent runs the evidence checklist.", "");
+  setStep(3, "pending", "Potential / Skip with score and reasons.", "");
+  setStep(4, "pending", "Verdict hash anchored on Stellar testnet; escrow pays the agent.", "");
+  setStep(5, "pending", "If no verdict lands before the deadline, the escrow refunds the payer.", "");
+}
+function startVetLines() {
+  stopVetLines();
+  var i = 0;
+  var render = function () {
+    var detail = $("step-2").querySelector("[data-detail]");
+    detail.innerHTML = '<div class="progress"><div class="bar"></div></div>' +
+      '<div class="vet-line">' + esc(VET_LINES[i % VET_LINES.length]) + "</div>";
+    i++;
+  };
+  render();
+  vetLineTimer = setInterval(render, 2600);
+}
+function stopVetLines() {
+  if (vetLineTimer) { clearInterval(vetLineTimer); vetLineTimer = null; }
+}
+
+/* ================= countdown ================= */
+function startCountdown() {
+  stopCountdown();
+  var tick = function () {
+    if (!job) return;
+    var now = Date.now();
+    var box = $("countdown-box"), big = $("countdown"), lbl = $("countdown-lbl");
+    if (job.settled === "verdict") {
+      var left = job.deadlineAt - job.verdictAt;
+      big.textContent = fmtCountdown(left);
+      lbl.textContent = "left when verdict landed";
+      box.className = "countdown";
+      setStep(5, "done", "Not needed — verdict arrived before the deadline, escrow released to the agent.", "");
+      stopCountdown();
+      return;
+    }
+    var remain = job.deadlineAt - now;
+    big.textContent = fmtCountdown(remain);
+    if (remain <= 0) {
+      box.className = "countdown over";
+      lbl.textContent = "deadline passed — refund unlocked";
+      job.settled = job.settled || "refundable";
+      setStep(5, "active", "Deadline missed. The escrow refund path is unlocked: the payer can reclaim the full " +
+        DEMO_PRICE_XLM + " XLM from the escrow contract without agent cooperation.", "");
+    } else {
+      box.className = "countdown";
+      lbl.textContent = "until refund deadline";
+    }
+  };
+  tick();
+  countdownTimer = setInterval(tick, 1000);
+}
+function stopCountdown() {
+  if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+}
+
+/* ================= banners ================= */
+function bannerHtml(kind, title, body, actionsHtml) {
+  var icon = kind === "error"
+    ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fb5e7a" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.5"></path></svg>'
+    : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f5b544" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5V8"></path></svg>';
+  return '<div class="banner ' + kind + '">' + icon + "<div><strong>" + esc(title) + "</strong><br>" + body +
+    (actionsHtml ? '<div class="acts">' + actionsHtml + "</div>" : "") + "</div></div>";
+}
+function showFormBanner(html) { $("form-banner").innerHTML = html || ""; }
+
+/* ================= render verdict + proof ================= */
+function renderVerdict(data, source) {
+  var demo = source === "demo";
+  var verdict = normalizeVerdict(data);
+  var cls = verdict === "Potential" ? "potential" : "skip";
+  var score = Number(data.score);
+  if (isNaN(score)) score = verdict === "Potential" ? 65 : 25;
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  var reasons = Array.isArray(data.reasons) ? data.reasons : (Array.isArray(data.top_reasons) ? data.top_reasons : []);
+  var checks = Array.isArray(data.checks) ? data.checks : [];
+  var hash = reportHashOf(data);
+  var txs = normalizeTxs(data);
+
+  $("verdict-card").classList.remove("hidden");
+  $("proof-card").classList.remove("hidden");
+
+  var demoNote = demo
+    ? bannerHtml("demo", "Demo data", "This is a bundled sample verdict for a fictional token. Hashes below are illustrative and will not resolve on the explorer. Run the agent and use Pay &amp; Vet for a live verdict.")
+    : "";
+  $("verdict-demo-banner").innerHTML = demoNote;
+  $("proof-demo-banner").innerHTML = demo ? bannerHtml("demo", "Demo hashes", "Illustrative only — a live run replaces these with real Stellar testnet transaction hashes.") : "";
+
+  var badge = $("verdict-badge");
+  badge.textContent = verdict;
+  badge.className = "verdict-badge " + cls;
+  $("score-num").textContent = String(score);
+  var fill = $("score-fill");
+  fill.className = "fill " + cls;
+  fill.style.width = score + "%";
+  $("score-lbl").textContent = verdict === "Potential"
+    ? "Scout score — evidence supports a closer look. Still do your own final check before spending."
+    : "Scout score — evidence says walk away. The checklist below shows why.";
+  $("vetted-link").textContent = job ? job.link : (data.url || data.link || "—");
+
+  $("reasons-list").innerHTML = reasons.length
+    ? reasons.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("")
+    : "<li>No reasons returned by the agent.</li>";
+
+  $("checks-count").textContent = checks.length + (checks.length === 1 ? " check" : " checks");
+  $("checks-body").innerHTML = checks.length
+    ? checks.map(function (c) {
+        var res = normalizeResult(c.result);
+        return "<tr><td><strong>" + esc(c.name || "Check") + '</strong></td><td><span class="chip ' + res + '">' + esc(res) + '</span></td><td class="ev">' + esc(c.evidence || "") + "</td></tr>";
+      }).join("")
+    : '<tr><td colspan="3" class="ev">No checklist rows returned by the agent.</td></tr>';
+
+  $("report-hash").textContent = hash || "Not reported by agent";
+  $("tx-deposit").innerHTML = txCellHtml(txs.deposit, demo);
+  $("tx-submit").innerHTML = txCellHtml(txs.submit, demo);
+  $("tx-release").innerHTML = txCellHtml(txs.release, demo);
+  $("tx-refund").innerHTML = txs.refund ? txCellHtml(txs.refund, demo)
+    : '<span class="none">Not needed — verdict delivered</span>';
+
+  return { verdict: verdict, score: score, hash: hash, txs: txs };
+}
+
+function settleStepsWithVerdict(data, rendered) {
+  var demo = job && job.source === "demo";
+  var txs = rendered.txs;
+  setStep(1, "done",
+    "Job created and " + DEMO_PRICE_XLM + " XLM locked in the Soroban escrow" + (demo ? " (simulated in demo mode)." : "."),
+    txs.deposit ? txCellHtml(txs.deposit, demo) : '<span class="none">Agent did not return an escrow deposit tx hash.</span>');
+  setStep(2, "done", "Checklist complete — evidence table below.", "");
+  setStep(3, "done",
+    'Verdict: <strong>' + esc(rendered.verdict) + "</strong> · score " + rendered.score + "/100. See the verdict card below.",
+    "");
+  setStep(4, "done",
+    "Report hash anchored on-chain" + (demo ? " (simulated in demo mode)." : ".") + " Escrow released to the agent.",
+    (rendered.hash ? '<div class="tx-row"><span class="hash">' + esc(rendered.hash) + "</span></div>" : "") +
+    (txs.submit ? txCellHtml(txs.submit, demo) : '<span class="none">Agent did not return a submit_verdict tx hash.</span>') +
+    (txs.release ? txCellHtml(txs.release, demo) : ""));
+}
+
+/* ================= history ================= */
+function loadHistory() {
+  try {
+    var raw = localStorage.getItem(HISTORY_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function saveHistory(entry) {
+  var arr = loadHistory();
+  arr.unshift(entry);
+  arr = arr.slice(0, HISTORY_MAX);
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); } catch (e) { /* storage full/blocked: history is best-effort */ }
+  renderHistory();
+}
+function renderHistory() {
+  var arr = loadHistory();
+  $("history-count").textContent = arr.length + " saved";
+  $("history-empty").classList.toggle("hidden", arr.length > 0);
+  $("history-list").innerHTML = arr.map(function (h, i) {
+    var cls = h.verdict === "Potential" ? "potential" : "skip";
+    var when = h.ts ? new Date(h.ts).toLocaleString() : "";
+    var txLinks = "";
+    if (h.txs) {
+      var parts = [];
+      if (h.txs.deposit) parts.push('<a href="' + esc(explorerTxUrl(h.txs.deposit)) + '" target="_blank" rel="noopener">escrow tx</a>');
+      if (h.txs.submit) parts.push('<a href="' + esc(explorerTxUrl(h.txs.submit)) + '" target="_blank" rel="noopener">verdict tx</a>');
+      if (h.txs.release) parts.push('<a href="' + esc(explorerTxUrl(h.txs.release)) + '" target="_blank" rel="noopener">release tx</a>');
+      if (parts.length) txLinks = " · " + parts.join(" · ");
+    }
+    return '<li class="hist-item"><div class="row1">' +
+      '<span class="verdict-badge ' + cls + '" style="font-size:13px;padding:5px 10px;border-width:1.5px">' + esc(h.verdict) + "</span>" +
+      '<span class="link">' + esc(h.link) + "</span>" +
+      '<button type="button" class="btn small" data-hist="' + i + '">View</button></div>' +
+      '<div class="meta">Score ' + esc(h.score) + "/100 · " + esc(when) + (h.source === "demo" ? " · demo" : "") +
+      (h.hash ? ' · report hash <span class="hash">' + esc(shortHash(h.hash)) + "</span>" : "") + txLinks + "</div></li>";
+  }).join("");
+}
+
+/* ================= job lifecycle ================= */
+var runCounter = 0;
+function beginJob(link, source) {
+  job = {
+    runId: ++runCounter,
+    id: (source === "demo" ? DEMO_VERDICT.job_id : "job-" + Date.now().toString(36)),
+    link: link,
+    source: source,
+    startedAt: Date.now(),
+    deadlineAt: Date.now() + VET_DEADLINE_MINUTES * 60 * 1000,
+    verdictAt: null,
+    settled: null
+  };
+  $("job-card").classList.remove("hidden");
+  $("verdict-card").classList.add("hidden");
+  $("proof-card").classList.add("hidden");
+  $("job-id").textContent = "Job " + job.id + " · " + link + (source === "demo" ? " · DEMO" : "");
+  resetSteps();
+  setStep(1, "active", "Creating the job and depositing " + DEMO_PRICE_XLM + " XLM into the Soroban escrow...", "");
+  startCountdown();
+  $("job-card").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function finishWithVerdict(data) {
+  job.verdictAt = Date.now();
+  job.settled = "verdict";
+  if (data.job_id) {
+    job.id = String(data.job_id);
+    $("job-id").textContent = "Job " + job.id + " · " + job.link + (job.source === "demo" ? " · DEMO" : "");
+  }
+  var rendered = renderVerdict(data, job.source);
+  settleStepsWithVerdict(data, rendered);
+  startCountdown(); /* re-tick once to freeze the countdown in settled state */
+  saveHistory({
+    link: job.link,
+    verdict: rendered.verdict,
+    score: rendered.score,
+    hash: rendered.hash,
+    txs: rendered.txs,
+    source: job.source,
+    ts: Date.now(),
+    payload: data
+  });
+  $("verdict-card").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function failJob(title, body) {
+  if (job) job.settled = "failed";
+  stopVetLines();
+  setStep(1, "failed", "The escrow deposit could not be confirmed.", "");
+  setStep(2, "failed", "Vetting did not complete.", "");
+  setStep(3, "pending", "No verdict yet.", "");
+  setStep(4, "pending", "Nothing anchored on-chain.", "");
+  showFormBanner(bannerHtml("error", title, body,
+    '<button type="button" class="btn small" id="retry-btn">Retry Pay &amp; Vet</button>' +
+    '<button type="button" class="btn small" id="banner-demo-btn">Load demo verdict instead</button>'));
+  var rb = $("retry-btn"), db = $("banner-demo-btn");
+  if (rb) rb.addEventListener("click", function () { startLiveVet(); });
+  if (db) db.addEventListener("click", function () { startDemoVet(); });
+  $("submit-card").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function setBusy(on) {
+  busy = on;
+  $("pay-btn").disabled = on;
+  $("demo-btn").disabled = on;
+  $("pay-btn").innerHTML = on
+    ? '<span class="spinner"></span> Working...'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.7-7 9-4-1.3-7-4.4-7-9V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></svg> Pay &amp; Vet';
+}
+
+/* ================= live vet (agent API) ================= */
+function readLinkOrError() {
+  var input = $("link-input");
+  var link = normalizeLink(input.value);
+  if (!link) {
+    input.classList.add("invalid");
+    $("link-error").textContent = "Enter a valid project or token link (e.g. https://example.com/token/ABC).";
+    input.focus();
+    return "";
+  }
+  input.classList.remove("invalid");
+  $("link-error").textContent = "";
+  input.value = link;
+  return link;
+}
+
+function startLiveVet() {
+  if (busy) return;
+  var link = readLinkOrError();
+  if (!link) return;
+  showFormBanner("");
+  setBusy(true);
+  beginJob(link, "live");
+
+  var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timeoutId = controller ? setTimeout(function () { controller.abort(); }, AGENT_TIMEOUT_MS) : null;
+
+  /* Step 1 shows deposit-in-flight; step 2 takes over while we await the agent.
+     Tx hashes are only filled in from the agent response — never fabricated.
+     The runId guard stops this timer from overwriting a fast failure/success. */
+  var myRun = job.runId;
+  sleep(900).then(function () {
+    if (!job || job.runId !== myRun || job.settled) return;
+    setStep(1, "active", "Deposit requested — awaiting escrow tx hash from the agent.", "");
+    setStep(2, "active", "Agent is vetting this link. This can take a minute on a live run.", "");
+    startVetLines();
+  });
+
+  fetch(AGENT_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      url: link,
+      link: link,
+      amount_xlm: DEMO_PRICE_XLM,
+      network: "testnet",
+      deadline_minutes: VET_DEADLINE_MINUTES
+    }),
+    signal: controller ? controller.signal : undefined
+  }).then(function (resp) {
+    if (timeoutId) clearTimeout(timeoutId);
+    return resp.text().then(function (text) {
+      var data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+      if (!resp.ok) {
+        var msg = (data && (data.error || data.message)) || ("Agent returned HTTP " + resp.status + ".");
+        throw new Error(msg);
+      }
+      if (!data || typeof data !== "object") throw new Error("Agent returned an empty or non-JSON response.");
+      if (data.error) throw new Error(String(data.error));
+      return data;
+    });
+  }).then(function (data) {
+    stopVetLines();
+    finishWithVerdict(data);
+  }).catch(function (err) {
+    var offline = err && (err.name === "AbortError" || /failed to fetch|networkerror|load failed/i.test(String(err.message || err)));
+    if (offline) {
+      failJob("Agent service unreachable",
+        "Could not reach <code>" + esc(AGENT_API_URL) + "</code>. Start the ScoutPay agent service (see the repo README), then retry — or load the demo verdict to see the full flow without the agent. No escrow deposit was confirmed, so nothing is at risk; if a deposit did land on-chain, the refund path below still protects it.");
+    } else {
+      failJob("Vetting failed", esc(String((err && err.message) || err)) + "<br>If an escrow deposit landed before this failure, it stays refundable after the deadline shown above.");
+    }
+  }).then(function () {
+    setBusy(false);
+  });
+}
+
+/* ================= demo vet (bundled sample) ================= */
+function startDemoVet() {
+  if (busy) return;
+  showFormBanner("");
+  $("link-input").value = DEMO_LINK;
+  $("link-input").classList.remove("invalid");
+  $("link-error").textContent = "";
+  setBusy(true);
+  beginJob(DEMO_LINK, "demo");
+  showFormBanner(bannerHtml("demo", "Demo mode", "Running the bundled sample verdict (fictional token, illustrative hashes). No agent or network call is made."));
+
+  sleep(800).then(function () {
+    setStep(1, "done", "Job created and " + DEMO_PRICE_XLM + " XLM locked in the Soroban escrow (simulated in demo mode).",
+      txCellHtml(DEMO_VERDICT.tx_hashes.escrow_deposit, true));
+    setStep(2, "active", "Agent is vetting this link (simulated).", "");
+    startVetLines();
+    return sleep(2600);
+  }).then(function () {
+    stopVetLines();
+    finishWithVerdict(DEMO_VERDICT);
+  }).then(function () {
+    setBusy(false);
+  });
+}
+
+/* ================= history interactions ================= */
+function viewHistory(i) {
+  var arr = loadHistory();
+  var h = arr[i];
+  if (!h || !h.payload) return;
+  if (busy) return;
+  showFormBanner("");
+  $("link-input").value = h.link;
+  beginJob(h.link, h.source || "live");
+  job.deadlineAt = (h.ts || Date.now()) + VET_DEADLINE_MINUTES * 60 * 1000;
+  finishWithVerdict(h.payload);
+  /* finishWithVerdict re-saves; collapse the duplicate we just created */
+  var arr2 = loadHistory();
+  arr2.splice(1, 1);
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr2)); } catch (e) {}
+  renderHistory();
+}
+
+/* ================= init ================= */
+function init() {
+  $("endpoint-label").textContent = AGENT_API_URL;
+  $("price-amt").textContent = DEMO_PRICE_XLM + " XLM";
+  $("refund-deadline-min").textContent = String(VET_DEADLINE_MINUTES);
+  $("vet-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    startLiveVet();
+  });
+  $("demo-btn").addEventListener("click", startDemoVet);
+  $("link-input").addEventListener("input", function () {
+    this.classList.remove("invalid");
+    $("link-error").textContent = "";
+  });
+  $("clear-history").addEventListener("click", function () {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory();
+  });
+  $("history-list").addEventListener("click", function (ev) {
+    var btn = ev.target.closest ? ev.target.closest("[data-hist]") : null;
+    if (btn) viewHistory(Number(btn.getAttribute("data-hist")));
+  });
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target.closest ? ev.target.closest("[data-copy-target]") : null;
+    if (!btn) return;
+    var target = $(btn.getAttribute("data-copy-target"));
+    if (!target) return;
+    var text = target.textContent.trim();
+    var done = function () {
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = "Copy"; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () {});
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+  renderHistory();
+}
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+}
+</script>
+</body>
+</html>
